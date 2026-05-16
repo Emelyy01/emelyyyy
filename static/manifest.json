@@ -1,0 +1,21 @@
+{
+  "name": "點讚聊天室",
+  "short_name": "點讚聊天",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "description": "Flask + Firebase + PWA 即時留言板",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/1b5e20/ffffff?text=Chat",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/1b5e20/ffffff?text=Chat",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

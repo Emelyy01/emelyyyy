@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: auto;">
+    <h2>Screen4：修改密碼</h2>
+    <p style="color:#8a7fa6; margin-top: -5px; font-size: 0.9em;">您可以在此更新您的登入憑證。</p>
+    
+    <label>舊密碼</label>
+    <input type="password" placeholder="請輸入舊密碼">
+    
+    <label>新密碼</label>
+    <input type="password" placeholder="請輸入新密碼">
+    
+    <div style="margin-top: 20px;">
+        <button style="background-color: #9b51e0;">確認修改</button>
+        <button class="secondary" onclick="location.href='/board'">返回留言板</button>
+    </div>
+</div>
+{% endblock %}

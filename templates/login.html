@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: auto;">
+    <h2>Screen1：登入</h2>
+    <p style="color:#8a7fa6; margin-top: -5px; font-size: 0.9em;">輸入帳號密碼後進入留言板</p>
+    
+    <label>帳號</label>
+    <input type="text" id="username" placeholder="請輸入帳號">
+    
+    <label>密碼</label>
+    <input type="password" id="password" placeholder="請輸入密碼">
+    
+    <div style="margin-top: 20px;">
+        <button id="btnLogin">登入</button>
+        <button class="secondary" onclick="location.href='/register'">前往註冊</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const firebaseConfig = { databaseURL: "https://chat-app-881c8-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    document.getElementById('btnLogin').onclick = (e) => {
+        e.preventDefault();
+        const userId = document.getElementById('username').value.trim();
+        const userPass = document.getElementById('password').value;
+
+        db.ref('users/' + userId).once('value').then((snapshot) => {
+            if (snapshot.exists() && snapshot.val().password === userPass) {
+                localStorage.setItem('chat_user_id', userId);
+                window.location.replace('/board');
+            } else {
+                alert("帳號或密碼錯誤！");
+            }
+        });
+    };
+</script>
+{% endblock %}

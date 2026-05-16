@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Screen2：留言板</h2>
+    <p style="color:#7b61ff; font-weight: bold; background: #efe9f7; padding: 8px 15px; border-radius: 10px; display: inline-block;">
+        登入帳號：<span id="userDisplay">...</span>
+    </p>
+    
+    <textarea id="messageInput" rows="5" placeholder="輸入你想分享的內容..."></textarea>
+    
+    <div style="margin-top: 10px;">
+        <button id="sendBtn">送出留言</button>
+        <button class="secondary" onclick="location.href='/settings'" style="background-color: #efe9f7;">個人設定</button>
+        <button class="secondary" onclick="logout()" style="background-color: #fce8e6; color: #a83232;">登登出</button>
+    </div>
+</div>
+
+<div class="card">
+    <h2>即時留言列表</h2>
+    <div id="msgList"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const firebaseConfig = { databaseURL: "https://fire-app-8af34-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 取得登入狀態
+    const loggedInUser = localStorage.getItem('chat_user_id');
+    if (!loggedInUser) {
+        window.location.replace('/');
+    } else {
+        document.getElementById('userDisplay').innerText = loggedInUser;
+    }
+
+    // 送出留言
+    document.getElementById('sendBtn').onclick = () => {
+        const text = document.getElementById('messageInput').value;
+        if (!text) return;
+
+        db.ref('messages').push({
+            author: loggedInUser,
+            content: text,
+            likes: 0,
+            timestamp: Date.now()
+        });
+        document.getElementById('messageInput').value = '';
+    };
+
+    // 登出功能
+    function logout() {
+        localStorage.removeItem('chat_user_id');
+        window.location.replace('/');
+    }
+
+    // 點讚功能
+    function likeMessage(msgId) {
+        const msgRef = db.ref('messages/' + msgId + '/likes');
+        msgRef.transaction((currentLikes) => {
+            return (currentLikes || 0) + 1;
+        });
+    }
+
+    // 即時渲染留言
+    db.ref('messages').on('value', (snapshot) => {
+        const msgList = document.getElementById('msgList');
+        msgList.innerHTML = '';
+        snapshot.forEach((child) => {
+            const data = child.val();
+            const msgId = child.key;
+            
+            msgList.insertAdjacentHTML('afterbegin', `
+                <div style="background:#fdfbfe; padding:15px; border-radius:15px; margin-bottom:15px; border: 1px solid #ebdff9; box-shadow: 0 4px 10px rgba(123,97,255,0.02);">
+                    <strong style="display:block; margin-bottom:5px; font-size:1.1em; color: #2d2554;">${data.content}</strong>
+                    <div style="font-size:0.8em; color:#8a7fa6;">作者：${data.author}</div>
+                    <div style="font-size:0.9em; color:#7b61ff; margin-top:5px; font-weight: bold;">按讚數：${data.likes || 0}</div>
+                    <button onclick="likeMessage('${msgId}')" style="margin-top:10px; padding: 5px 15px; font-size: 0.85em; background: #9b51e0;">👍 讚</button>
+                </div>
+            `);
+        });
+    });
+</script>
+{% endblock %}

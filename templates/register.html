@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: auto;">
+    <h2>Screen3：註冊</h2>
+    <p style="color:#8a7fa6; margin-top: -5px; font-size: 0.9em;">建立帳號後將自動登入並前往留言板。</p>
+    
+    <label>新帳號 (ID)</label>
+    <input type="text" id="regUser" placeholder="例如: 096015">
+    
+    <label>新密碼</label>
+    <input type="password" id="regPass" placeholder="請輸入密碼">
+    
+    <label>確認密碼</label>
+    <input type="password" id="regPassConfirm" placeholder="請再次輸入密碼">
+    
+    <div style="margin-top: 20px;">
+        <button id="btnCreateAccount">建立帳號</button>
+        <button class="secondary" onclick="location.href='/'">回登入頁</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const firebaseConfig = { databaseURL: "https://chat-app-881c8-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    document.getElementById('btnCreateAccount').onclick = (e) => {
+        e.preventDefault();
+        const userId = document.getElementById('regUser').value.trim();
+        const userPass = document.getElementById('regPass').value;
+        const userPassConfirm = document.getElementById('regPassConfirm').value;
+
+        if (!userId || !userPass) { alert(\"請填寫完整資訊！\"); return; }
+        if (userPass !== userPassConfirm) { alert(\"兩次密碼輸入不一致！\"); return; }
+
+        db.ref('users/' + userId).set({
+            password: userPass,
+            createdAt: Date.now()
+        }).then(() => {
+            alert("註冊成功！");
+            localStorage.setItem('chat_user_id', userId);
+            window.location.replace('/board');
+        });
+    };
+</script>
+{% endblock %}
